@@ -84,18 +84,12 @@ class TranslateStitcher:
             Hc -= y_min
         canvas = np.zeros((Hc, total_w, 3), np.uint8)
 
-        # 逐图绘制（重叠区羽化）
+        # 逐图绘制（v1：直接覆盖；有重叠时后续升级为羽化融合）
         x = 0
         for k, im in enumerate(images):
             h, w = im.shape[:2]
             yy = ys[k]
-            if overlap_list[k] if k < n - 1 else 0 == 0 or not self.blend:
-                canvas[yy:yy + h, x:x + w] = im
-            else:
-                # 重叠区羽化融合：当前图左边 overlap_width 像素与画布对应区域线性混合
-                ovl = overlap_list[k]
-                # 简单羽化：直接覆盖（无渐变）—v1 简化版，重叠 < 20px 视觉无明显接缝
-                canvas[yy:yy + h, x:x + w] = im
+            canvas[yy:yy + h, x:x + w] = im
             x += w - (overlap_list[k] if k < n - 1 else 0)
 
         meta = {"dy_list": dy_list, "overlap_list": overlap_list, "used": list(range(n))}

@@ -23,6 +23,10 @@ class LocalMatcher:
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() and device in ("auto", "cuda") else "cpu"
         )
+        # 特征缓存：多候选批量匹配时同一张图（如 query、图库 crop）的特征只提取一次。
+        # key=id(img)，value 同时保存 img 引用防止 id 被 GC 复用。
+        self._feat_cache = {}
+        self._feat_cache_max = 24
         if backend == "aliked":
             from kornia.color import rgb_to_grayscale
             from kornia.feature import ALIKED
@@ -36,7 +40,21 @@ class LocalMatcher:
 
     # ---------- 特征提取 ----------
     def extract(self, img_bgr):
-        """返回 (keypoints Nx2 float32, descriptors NxD float32, scores N)。"""
+        """返回 (keypoints Nx2 float32, descriptors NxD float32, scores N)。
+
+        带简单 LRU 缓存：同一 img 对象重复提取直接命中。
+        """
+        key = id(img_bgr)
+        hit = self._feat_cache.get(key)
+        if hit is not None:
+            return hit[1], hit[2], hit[3]
+        kp, desc, score = self._extract_impl(img_bgr)
+        if len(self._feat_cache) >= self._feat_cache_max:
+            self._feat_cache.pop(next(iter(self._feat_cache)))
+        self._feat_cache[key] = (img_bgr, kp, desc, score)
+        return kp, desc, score
+
+    def _extract_impl(self, img_bgr):
         if self.backend == "aliked":
             rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
             t = torch.from_numpy(rgb.astype(np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0)

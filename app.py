@@ -27,7 +27,7 @@ st.set_page_config(page_title="photo_match · 图像匹配", page_icon="🧩", l
 # ---------- 模型缓存 ----------
 # version 用于强制刷新：pipeline 接口/类变更时递增，避免热重载后
 # cache_resource 仍返回旧类实例（Python 模块缓存不会随热重载更新）。
-PIPELINE_VERSION = "1"
+PIPELINE_VERSION = "2"
 
 
 @st.cache_resource
@@ -135,12 +135,13 @@ if stitch_go:
         st.success(f"拼接成功（模式：{used_mode} · {pano.shape[1]}×{pano.shape[0]}），已加入图库，可直接匹配")
         st.image(bgr_to_st(pano), caption=f"拼接结果：{name}", use_container_width=True)
 
-# 历史拼接结果展示
-for _name, _img in st.session_state.stitched:
-    st.image(bgr_to_st(_img), caption=f"图库拼接图：{_name}", use_container_width=True)
-if st.session_state.stitched and st.button("🗑 清空拼接结果", key="clear_stitch"):
-    st.session_state.stitched = []
-    st.rerun()
+# 历史拼接结果（折叠展示，避免页面过长）
+with st.expander(f"🗂 已拼接图库（{len(st.session_state.stitched)} 张）", expanded=False):
+    for _name, _img in st.session_state.stitched:
+        st.image(bgr_to_st(_img), caption=f"图库拼接图：{_name}", use_container_width=True)
+    if st.session_state.stitched and st.button("🗑 清空拼接结果", key="clear_stitch"):
+        st.session_state.stitched = []
+        st.rerun()
 
 st.divider()
 
@@ -150,8 +151,8 @@ if run:
     if not q_files:
         st.warning("请至少上传一张参考图")
         st.stop()
-    if not g_files:
-        st.warning("请至少上传一张图库图")
+    if not g_files and not st.session_state.stitched:
+        st.warning("请上传图库图或先拼接出图库图")
         st.stop()
 
     with st.spinner("加载模型并匹配中 ..."):
