@@ -1,0 +1,22 @@
+# photo_match 依赖（conda 环境：pointnet++)
+# 安装：D:\anaconda3\envs\pointnet++\python.exe -m pip install -r requirements.txt
+
+# 核心
+torch>=2.1
+torchvision
+numpy
+opencv-contrib-python>=4.8   # SIFT 需要 contrib
+
+# 深度学习特征/匹配
+transformers>=4.40           # DINOv2 全局特征（5.x 中类名为 Dinov2Model）
+kornia>=0.7                  # SuperPoint / LightGlue / LoFTR 精排
+
+# 检索
+faiss-cpu>=1.8               # 无对应 wheel 时回退 sklearn（已装）
+
+# 界面/服务
+streamlit>=1.30              # 本地可视化界面
+scikit-learn                 # 索引/评估兜底
+
+# 检测
+ultralytics                  # YOLO（可选）

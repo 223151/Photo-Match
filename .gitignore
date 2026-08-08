@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 模型权重与缓存（大文件不入库，用 scripts/download_dinov2.py 下载）
+.cache/
+data/models/
+data/gallery/
+data/queries/
+
+# 输出与运行时
+outputs/
+*.log
+
+# IDE / 工具
+.idea/
+.vscode/
+.workbuddy/
+
+# 系统
+Thumbs.db
+.DS_Store

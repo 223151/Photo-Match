@@ -1,0 +1,32 @@
+# photo_match 全局配置
+# 修改后重启 Streamlit 生效（streamlit run app.py）
+
+env:
+  device: auto              # auto / cuda / cpu
+
+model:
+  global_backbone: "facebook/dinov2-base"   # 本地权重：data/models/dinov2-base/
+  local_backend: "sift"                     # sift（稳定） / aliked（真实纹理图可选）
+  local_max_kp: 2048
+  detector: "yolov8n.pt"                    # YOLO 权重（首次使用自动下载，可离线放项目根目录）
+
+index:
+  backend: auto             # faiss / sklearn（无 faiss 时自动回退）
+  top_k: 5
+
+matching:
+  global_threshold: 0.45    # 召回判定：DINOv2 余弦相似度 >= 此值才进入精排
+  min_inliers: 15           # 精排判定：RANSAC 内点最小数
+  min_inlier_ratio: 0.12    # 精排判定：内点比例（UI 截图重复元素多，阈值放宽）
+  ransac_reproj: 6.0        # RANSAC 重投影误差阈值（像素）
+
+detect:
+  enabled: false            # 是否启用 YOLO 检测（对图库图先裁剪实例再匹配）
+  conf: 0.3                 # 检测置信度
+  expand: 0.10              # 检测框外扩比例（避免裁掉边缘特征）
+
+paths:
+  data_dir: data
+  model_dir: data/models
+  gallery_dir: data/gallery
+  output_dir: outputs
